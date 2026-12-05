@@ -7,10 +7,13 @@ const minMemMiB = 64;
 
 const getFreeMemMiB = () => {
 	if (typeof globalThis.Deno?.systemMemoryInfo === "function") {
-		if (Deno.permissions?.querySync({
-			"name": "sys",
-			"kind": "systemMemoryInfo"
-		}).state === "granted") {
+		if (
+			typeof Deno.permissions?.querySync === "function" &&
+			Deno.permissions.querySync({
+				"name": "sys",
+				"kind": "systemMemoryInfo"
+			}).state === "granted"
+		) {
 			const sysMem = Deno.systemMemoryInfo();
 			return Math.max(minMemMiB, Math.floor(Math.max(sysMem.free, sysMem.available) / 1048576));
 		} else {
